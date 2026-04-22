@@ -7,10 +7,12 @@ type ContextMenuPayload = Omit<ContextMenuState, 'open'>
 
 type EditorStore = {
   activeTool: Tool
+  zoom: number
   selectionInfo: SelectionInfo | null
   contextMenu: ContextMenuState
   insertPoint: Point
   setActiveTool: (tool: Tool) => void
+  setZoom: (zoom: number) => void
   setSelectionInfo: (selectionInfo: SelectionInfo | null) => void
   openContextMenu: (payload: ContextMenuPayload) => void
   closeContextMenu: () => void
@@ -28,11 +30,15 @@ const initialContextMenuState: ContextMenuState = {
 
 export const useEditorStore = create<EditorStore>((set) => ({
   activeTool: 'select',
+  zoom: 1,
   selectionInfo: null,
   contextMenu: initialContextMenuState,
   insertPoint: { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2 },
   setActiveTool: (activeTool) => {
     set({ activeTool })
+  },
+  setZoom: (zoom) => {
+    set({ zoom })
   },
   setSelectionInfo: (selectionInfo) => {
     set({ selectionInfo })

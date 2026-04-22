@@ -1,7 +1,15 @@
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
 .app-shell {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .canvas-stage {

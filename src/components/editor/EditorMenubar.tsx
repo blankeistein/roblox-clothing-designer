@@ -3,6 +3,9 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarMenu,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
   MenubarTrigger,
 } from '@/components/ui/menubar'
 
@@ -48,6 +51,19 @@ export function EditorMenubar({
           <MenubarContent>
             <MenubarItem onClick={onSelectTool}>Selection Mode</MenubarItem>
             <MenubarItem onClick={onClearCanvas}>Clear</MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+
+        <MenubarMenu>
+          <MenubarTrigger>View</MenubarTrigger>
+          <MenubarContent>
+            <MenubarSub>
+              <MenubarSubTrigger>Overlay</MenubarSubTrigger>
+              <MenubarSubContent>
+                <MenubarItem>Shirt</MenubarItem>
+                <MenubarItem>Pant</MenubarItem>
+              </MenubarSubContent>
+            </MenubarSub>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>

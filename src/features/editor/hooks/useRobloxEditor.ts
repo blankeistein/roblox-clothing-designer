@@ -3,7 +3,9 @@ import type { ChangeEvent, MouseEvent } from 'react'
 import {
   Canvas as FabricCanvas,
   Circle as FabricCircle,
+  FabricObject,
   FabricImage,
+  Point as FabricPoint,
   Rect,
   Textbox,
 } from 'fabric'
@@ -20,10 +22,12 @@ export function useRobloxEditor() {
   const fabricCanvasRef = useRef<FabricCanvas | null>(null)
 
   const activeTool = useEditorStore((state) => state.activeTool)
+  const zoom = useEditorStore((state) => state.zoom)
   const selectionInfo = useEditorStore((state) => state.selectionInfo)
   const contextMenu = useEditorStore((state) => state.contextMenu)
   const insertPoint = useEditorStore((state) => state.insertPoint)
   const setActiveTool = useEditorStore((state) => state.setActiveTool)
+  const setZoom = useEditorStore((state) => state.setZoom)
   const setSelectionInfo = useEditorStore((state) => state.setSelectionInfo)
   const showContextMenu = useEditorStore((state) => state.openContextMenu)
   const closeContextMenu = useEditorStore((state) => state.closeContextMenu)
@@ -42,6 +46,7 @@ export function useRobloxEditor() {
 
     fabricCanvasRef.current = fabricCanvas
     fabricCanvas.setDimensions({ width: CANVAS_WIDTH, height: CANVAS_HEIGHT })
+    fabricCanvas.setZoom(1)
     fabricCanvas.requestRenderAll()
 
     const updateSelection = () => {
@@ -206,12 +211,128 @@ export function useRobloxEditor() {
       return
     }
 
-    canvas.remove(selectedObject)
+    if (
+      selectedObject.type === 'activeSelection' &&
+      'getObjects' in selectedObject &&
+      typeof selectedObject.getObjects === 'function'
+    ) {
+      const selectedObjects = selectedObject.getObjects()
+      canvas.discardActiveObject()
+      selectedObjects.forEach((object: FabricObject) => {
+        canvas.remove(object)
+      })
+    } else {
+      canvas.remove(selectedObject)
+    }
+
     canvas.discardActiveObject()
     canvas.requestRenderAll()
     setSelectionInfo(null)
     setActiveTool('select')
   }, [setActiveTool, setSelectionInfo])
+
+  const applyZoom = useCallback(
+    (nextZoom: number) => {
+      const canvas = fabricCanvasRef.current
+      if (!canvas) {
+        return
+      }
+
+      const clampedZoom = Math.max(0.25, Math.min(nextZoom, 3))
+      const centerPoint = new FabricPoint(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2)
+      canvas.zoomToPoint(centerPoint, clampedZoom)
+      canvas.requestRenderAll()
+      setZoom(clampedZoom)
+    },
+    [setZoom]
+  )
+
+  const zoomIn = useCallback(() => {
+    applyZoom(zoom + 0.1)
+  }, [applyZoom, zoom])
+
+  const zoomOut = useCallback(() => {
+    applyZoom(zoom - 0.1)
+  }, [applyZoom, zoom])
+
+  const resetZoom = useCallback(() => {
+    applyZoom(1)
+  }, [applyZoom])
+
+  useEffect(() => {
+    const handleDeleteFromKeyboard = (event: KeyboardEvent) => {
+      if (event.key !== 'Delete') {
+        return
+      }
+
+      const target = event.target as HTMLElement | null
+      const tagName = target?.tagName.toLowerCase()
+      const isTypingField =
+        tagName === 'input' ||
+        tagName === 'textarea' ||
+        Boolean(target?.isContentEditable)
+
+      if (isTypingField) {
+        return
+      }
+
+      const canvas = fabricCanvasRef.current
+      if (!canvas) {
+        return
+      }
+
+      const selectedObject = canvas.getActiveObject()
+      if (!selectedObject) {
+        return
+      }
+
+      if ('isEditing' in selectedObject && Boolean(selectedObject.isEditing)) {
+        return
+      }
+
+      event.preventDefault()
+      deleteSelectedObject()
+    }
+
+    window.addEventListener('keydown', handleDeleteFromKeyboard)
+    return () => {
+      window.removeEventListener('keydown', handleDeleteFromKeyboard)
+    }
+  }, [deleteSelectedObject])
+
+  useEffect(() => {
+    const handleWheelZoom = (event: WheelEvent) => {
+      if (!event.ctrlKey) {
+        return
+      }
+
+      const canvasHost = canvasContainerRef.current
+      const canvas = fabricCanvasRef.current
+      if (!canvasHost || !canvas) {
+        return
+      }
+
+      const bounds = canvasHost.getBoundingClientRect()
+      const isInsideCanvas =
+        event.clientX >= bounds.left &&
+        event.clientX <= bounds.right &&
+        event.clientY >= bounds.top &&
+        event.clientY <= bounds.bottom
+
+      if (!isInsideCanvas) {
+        return
+      }
+
+      event.preventDefault()
+      const delta = event.deltaY > 0 ? -0.1 : 0.1
+      applyZoom(zoom + delta)
+    }
+
+    window.addEventListener('wheel', handleWheelZoom, { passive: false })
+    return () => {
+      window.removeEventListener('wheel', handleWheelZoom)
+    }
+  }, [applyZoom, zoom])
 
   const openImagePicker = useCallback(
     (position?: Point) => {
@@ -360,5 +481,9 @@ export function useRobloxEditor() {
     openImagePicker,
     openImagePickerAtContextPoint,
     setSelectTool,
+    zoom,
+    zoomIn,
+    zoomOut,
+    resetZoom,
   }
 }

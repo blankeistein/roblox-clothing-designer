@@ -25,8 +25,12 @@ function App() {
     openContextMenu,
     openImagePicker,
     openImagePickerAtContextPoint,
+    resetZoom,
     selectionLabel,
     setSelectTool,
+    zoom,
+    zoomIn,
+    zoomOut,
     canvasElementRef,
   } = useRobloxEditor()
 
@@ -65,7 +69,11 @@ function App() {
             <EditorPropertyBar
               onDeleteSelection={deleteSelectedObject}
               onInsertObject={addRectangle}
+              onResetZoom={resetZoom}
+              onZoomIn={zoomIn}
+              onZoomOut={zoomOut}
               selectionLabel={selectionLabel}
+              zoom={zoom}
             />
 
             <CardContent className="min-h-0 grow px-0">
