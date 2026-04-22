@@ -35,7 +35,7 @@ function App() {
   } = useRobloxEditor()
 
   return (
-    <div className="app-shell bg-background">
+    <div className="app-shell bg-gray-500">
       <input
         ref={imageInputRef}
         accept="image/png,image/jpeg,image/webp,image/svg+xml"
@@ -65,16 +65,16 @@ function App() {
         />
 
         <main className="canvas-stage p-3 md:p-6">
+          <EditorPropertyBar
+            onDeleteSelection={deleteSelectedObject}
+            onInsertObject={addRectangle}
+            onResetZoom={resetZoom}
+            onZoomIn={zoomIn}
+            onZoomOut={zoomOut}
+            selectionLabel={selectionLabel}
+            zoom={zoom}
+          />
           <Card className="h-full gap-0 overflow-hidden border border-border/60 bg-card/90 py-0 shadow-sm">
-            <EditorPropertyBar
-              onDeleteSelection={deleteSelectedObject}
-              onInsertObject={addRectangle}
-              onResetZoom={resetZoom}
-              onZoomIn={zoomIn}
-              onZoomOut={zoomOut}
-              selectionLabel={selectionLabel}
-              zoom={zoom}
-            />
 
             <CardContent className="min-h-0 grow px-0">
               <div className="canvas-wrap">
