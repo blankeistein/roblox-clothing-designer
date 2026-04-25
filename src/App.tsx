@@ -6,6 +6,7 @@ import { EditorPropertyBar } from '@/components/editor/EditorPropertyBar'
 import { EditorToolbar } from '@/components/editor/EditorToolbar'
 import { useRobloxEditor } from '@/features/editor/hooks/useRobloxEditor'
 import './App.css'
+import { ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuTrigger } from "./components/ui/context-menu"
 
 function App() {
   const {
@@ -78,23 +79,27 @@ function App() {
 
             <CardContent className="min-h-0 grow px-0">
               <div className="canvas-wrap">
-                <div
-                  ref={canvasContainerRef}
-                  className="drawing-area overflow-hidden border border-border/70 bg-background"
-                  onContextMenu={openContextMenu}
-                >
-                  <EditorContextMenu
-                    contextMenuRef={contextMenuRef}
-                    onAddCircleAtContextPoint={addCircleAtContextPoint}
-                    onAddRectangleAtContextPoint={addRectangleAtContextPoint}
-                    onAddTextAtContextPoint={addTextAtContextPoint}
-                    onCloseContextMenu={closeContextMenu}
-                    onDeleteSelection={deleteSelectedObject}
-                    onOpenImagePickerAtContextPoint={openImagePickerAtContextPoint}
-                  />
+                <ContextMenu>
+                  <ContextMenuTrigger >
+                    <div
+                      ref={canvasContainerRef}
+                      className="drawing-area overflow-hidden border border-border/70 bg-background"
+                      onContextMenu={openContextMenu}
+                    >
+                      <EditorContextMenu
+                        contextMenuRef={contextMenuRef}
+                        onAddCircleAtContextPoint={addCircleAtContextPoint}
+                        onAddRectangleAtContextPoint={addRectangleAtContextPoint}
+                        onAddTextAtContextPoint={addTextAtContextPoint}
+                        onCloseContextMenu={closeContextMenu}
+                        onDeleteSelection={deleteSelectedObject}
+                        onOpenImagePickerAtContextPoint={openImagePickerAtContextPoint}
+                      />
 
-                  <canvas ref={canvasElementRef} />
-                </div>
+                      <canvas ref={canvasElementRef} />
+                    </div>
+                  </ContextMenuTrigger>
+                </ContextMenu>
               </div>
             </CardContent>
           </Card>
